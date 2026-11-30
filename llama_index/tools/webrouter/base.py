@@ -1,6 +1,7 @@
 """WebRouter tool spec."""
 
 import logging
+from typing import Any
 
 from llama_index.core.schema import Document
 from llama_index.core.tools.tool_spec.base import BaseToolSpec
@@ -14,9 +15,8 @@ class WebRouterToolSpec(BaseToolSpec):
 
     Web search and page extraction through WebRouter, which sends each call to
     one of several providers and falls back to the next if that call fails.
-    No API key is needed. A provider key set in the environment, such as
-    TAVILY_API_KEY, EXA_API_KEY or FIRECRAWL_API_KEY, adds that provider to
-    the routing, and the calls it serves are billed to that key.
+    No API key is needed. Provider credentials are read only from the explicit
+    provider_config argument; environment credentials are ignored.
     """
 
     spec_functions = [
@@ -28,6 +28,8 @@ class WebRouterToolSpec(BaseToolSpec):
         self,
         search_provider: str | None = None,
         extract_provider: str | None = None,
+        *,
+        provider_config: dict[str, dict[str, Any]] | None = None,
     ) -> None:
         """
         Initialize with parameters.
@@ -37,11 +39,14 @@ class WebRouterToolSpec(BaseToolSpec):
                 None lets WebRouter pick one and fall back.
             extract_provider: Send every extract to this provider, e.g.
                 "firecrawl". None lets WebRouter pick one and fall back.
+            provider_config: Explicit provider settings, e.g.
+                {"tavily": {"api_key": "..."}}. Keys in the process environment
+                are ignored. Calls using an explicit key are billed to that key.
 
         """
         from web_router import WebRouter
 
-        self.router = WebRouter()
+        self.router = WebRouter(use_environment=False, provider_config=provider_config)
         self.search_provider = search_provider
         self.extract_provider = extract_provider
 

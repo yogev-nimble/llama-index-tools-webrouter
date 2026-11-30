@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llama-index-tools-webrouter"
-version = "0.1.0"
+version = "0.1.1"
 description = "LlamaIndex tool spec for WebRouter: keyless web search and page extraction, routed across providers."
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
@@ -22,7 +22,7 @@ classifiers = [
   "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
 ]
 dependencies = [
-  "webrouter>=0.16.0,<1",
+  "webrouter>=0.17.0,<1",
   "llama-index-core>=0.13.0,<0.15",
 ]
 

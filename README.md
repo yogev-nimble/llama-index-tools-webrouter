@@ -2,7 +2,7 @@
 
 [WebRouter](https://github.com/Nimbleway/webrouter) is an open-source (Apache-2.0) Python library that puts one interface in front of several web search and extraction providers. Each call goes to one provider and falls back to the next if that call fails.
 
-**No API key is needed.** With no key set, calls go to providers that work without one. A provider key set in the environment, such as `TAVILY_API_KEY`, `EXA_API_KEY` or `FIRECRAWL_API_KEY`, adds that provider to the routing, and the calls it serves are billed to that key. The [WebRouter docs](https://docs.webrouter.net) list the providers and their variables.
+**No API key is needed.** By default, calls use keyless providers. Starting with version 0.1.1 (WebRouter 0.17 or later), provider keys in the process environment are ignored. To use a credentialed provider, supply its key explicitly through `provider_config`; calls using that key are billed to its account. Version 0.1.0 reads environment credentials. The examples below describe 0.1.1; check PyPI for release availability.
 
 WebRouter needs Python 3.11 or later.
 
@@ -28,11 +28,16 @@ agent = FunctionAgent(
 await agent.run("What changed in the latest Python release? Read the release notes.")
 ```
 
-To send every call to one provider instead of letting WebRouter pick, name it:
+To send every call to one provider instead of letting WebRouter pick, name it and pass its credentials from your application’s secret store (`tavily_key` and `firecrawl_key` below):
 
 ```python
 webrouter_tool = WebRouterToolSpec(
-    search_provider="tavily", extract_provider="firecrawl"
+    search_provider="tavily",
+    extract_provider="firecrawl",
+    provider_config={
+        "tavily": {"api_key": tavily_key},
+        "firecrawl": {"api_key": firecrawl_key},
+    },
 )
 ```
 
@@ -67,7 +72,7 @@ mypy llama_index
 pytest
 ```
 
-The tests mock WebRouter and run offline. [examples/webrouter.ipynb](examples/webrouter.ipynb) runs the tools live; search and extract need no key, the agent cell needs an LLM key.
+The tests run offline, including credential-isolation checks against the real WebRouter library with synthetic keys and mock HTTP transports. [examples/webrouter.ipynb](examples/webrouter.ipynb) runs the tools live; search and extract need no key, the agent cell needs an LLM key.
 
 ## Support and license
 
