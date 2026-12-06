@@ -1,0 +1,36 @@
+name: CI (reader)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+defaults:
+  run:
+    working-directory: llama-index-readers-webrouter
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[test]"
+      - run: ruff check . && ruff format --check .
+      - run: mypy llama_index
+      - run: pytest --cov=llama_index.readers.webrouter --cov-fail-under=90
+
+  oldest-llama-index-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[test]" "llama-index-core==0.13.*"
+      - run: pytest

@@ -63,6 +63,8 @@ print(pages[0].text[:500])
 
 This loader is designed to be used as a way to load data as a Tool in an Agent.
 
+To load known pages straight into an index without an agent, use the companion reader in [`llama-index-readers-webrouter/`](llama-index-readers-webrouter) (`pip install llama-index-readers-webrouter`), which shares this repository.
+
 ## Development
 
 ```bash
